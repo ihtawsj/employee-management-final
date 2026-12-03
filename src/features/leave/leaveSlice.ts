@@ -43,32 +43,34 @@ const slice = createSlice({
   initialState: initialLeaveState,
   reducers: {
     fetchLeaves(state) {
-      state.loading = true;
-      state.error = null;
+      state.loading = true; //means the application is currently loading.
+      state.error = null;//clears any previous error.
     },
     fetchLeavesSuccess(state, action: PayloadAction<LeaveRequest[]>) {
-      state.requests = action.payload;
+      state.requests = action.payload;//contains the fetched leave requests. and requests is replaced with that data.
       state.loading = false;
     },
     fetchLeavesFailure(state, action: PayloadAction<string>) {
-      state.loading = false;
-      state.error = action.payload;
+      state.loading = false;//Loading stops.
+      state.error = action.payload;//The error message is stored.
     },
     submitLeave(state, _action: PayloadAction<LeaveDraft>) {
-      state.submitting = true;
-      state.error = null;
+      state.submitting = true;//The application marks the form as submitting.
+      state.error = null;//It clears any previous error.
     },
     submitLeaveSuccess(state, action: PayloadAction<LeaveRequest>) {
-      state.requests.unshift(action.payload);
-      state.submitting = false;
+      state.requests.unshift(action.payload);//The new leave request is added to the beginning of the requests list.
+      state.submitting = false;//The submitting status becomes false.
       pushNote(state, {
         audience: 'MANAGER',
         message: `${action.payload.employeeName} submitted ${action.payload.leaveType.toLowerCase()} for ${action.payload.startDate} → ${action.payload.endDate}.`
-      });
+      });//The file also creates a notification for the manager.
     },
     submitLeaveFailure(state, action: PayloadAction<string>) {
       state.submitting = false;
       state.error = action.payload;
+      //f the submission fails, 
+      // this function stops the submitting status and saves the error message.
     },
     updateStatus(state, action: PayloadAction<{ id: string; status: LeaveStatus; managerNote?: string }>) {
       const request = state.requests.find((item) => item.id === action.payload.id);
@@ -92,21 +94,24 @@ const slice = createSlice({
           audience: 'MANAGER',
           message: `${request.employeeName} cancelled ${request.leaveType.toLowerCase()} (${request.startDate} → ${request.endDate}).`
         });
+        //
       }
     },
     markNotificationRead(state, action: PayloadAction<string>) {
       const note = state.notifications.find((item) => item.id === action.payload);
       if (note) note.read = true;
+      //marks one notification as read.
     },
     markAllNotificationsRead(state, action: PayloadAction<{ audience: 'EMPLOYEE' | 'MANAGER'; employeeId?: string }>) {
       state.notifications.forEach((note) => {
         if (note.audience !== action.payload.audience) return;
         if (note.audience === 'EMPLOYEE' && note.employeeId && note.employeeId !== action.payload.employeeId) return;
         note.read = true;
+        //marks the relevant notifications as read.
       });
     },
     resetDemo() {
-      return initialLeaveState;
+      return initialLeaveState;//restores the initial demo data.
     }
   }
 });

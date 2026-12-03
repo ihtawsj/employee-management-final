@@ -8,3 +8,11 @@ const authSlice = createSlice({
 });
 export const { setRole } = authSlice.actions;
 export default authSlice.reducer;
+//Suppose you change the role dropdown from Employee to Manager.
+
+//The setRole action is dispatched with MANAGER as its payload.
+
+//The reducer then changes:
+//- Role to MANAGER
+//- ID to mgr-1
+//- Name to Avinash Sharma
